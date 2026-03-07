@@ -9,6 +9,7 @@
     "dependencies": {
         "appium": "2.0.1",
         "appium-uiautomator2-driver": "2.34.0",
+        "archiver": "^7.0.1",
         "cors": "^2.8.6",
         "express": "^4.18.2"
     }

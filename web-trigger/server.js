@@ -58,6 +58,7 @@ app.post('/api/run-tv-automation', (req, res) => {
 });
 
 const fs = require('fs');
+const archiver = require('archiver');
 
 app.post('/api/save-file', (req, res) => {
     const { filePath, content } = req.body;
@@ -106,6 +107,34 @@ try {
 } catch (e) {
     console.error('Failed to load config.json', e);
 }
+
+app.get('/api/download-screenshots', (req, res) => {
+    const screenshotsDir = path.join(__dirname, '..', 'screenshots');
+
+    if (!fs.existsSync(screenshotsDir)) {
+        return res.status(404).send('Screenshots directory not found. The automation may not have taken any screenshots yet.');
+    }
+
+    res.writeHead(200, {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': 'attachment; filename="automation-screenshots.zip"'
+    });
+
+    const archive = archiver('zip', {
+        zlib: { level: 9 } // maximum compression
+    });
+
+    archive.on('error', function (err) {
+        console.error('Archiver error:', err);
+        if (!res.headersSent) {
+            res.status(500).send({ error: err.message });
+        }
+    });
+
+    archive.pipe(res);
+    archive.directory(screenshotsDir, false);
+    archive.finalize();
+});
 
 app.listen(port, '0.0.0.0', () => {
     console.log(`Web trigger server running at http://0.0.0.0:${port}`);
