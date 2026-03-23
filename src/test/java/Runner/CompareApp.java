@@ -4,6 +4,7 @@ import com.framework.core.Appinstaller;
 import com.framework.core.AppiumServerManager;
 import com.framework.core.DriverManager;
 import com.framework.flows.GrayTVAutomation;
+import com.framework.config.ConfigLoader;
 import com.framework.utils.ChromePopupHandler;
 import com.framework.utils.FileUploader;
 import com.framework.utils.ScreenshotCleanupUtil;
@@ -32,7 +33,8 @@ public class CompareApp {
 
     @BeforeClass
     @Parameters({"kwtxApkPath", "kwtxPackage"})
-    public void setup(String apkPath, String packageName) throws Exception {
+    public void setup(@org.testng.annotations.Optional("") String apkPath, 
+                     @org.testng.annotations.Optional("") String packageName) throws Exception {
 
         String udid = DriverManager.getUdid();
         AppiumServerManager.startServer();
@@ -46,6 +48,15 @@ public class CompareApp {
 
         driver.get("https://compare.abhijeetpunia.com/");
         System.out.println("Website launched successfully");
+
+        // Use config if parameters are empty
+        if (apkPath == null || apkPath.isEmpty() || apkPath.equals("null")) {
+            apkPath = ConfigLoader.get("APK_PATH");
+        }
+
+        if (packageName == null || packageName.isEmpty() || packageName.equals("null") || packageName.isEmpty()) {
+            packageName = ConfigLoader.get("PACKAGE_NAME", "com.quickplay.app.graymedia.kwtx");
+        }
 
         Appinstaller.forceStop(udid, packageName);
         Appinstaller.install(udid, apkPath);

@@ -2,6 +2,7 @@ package com.framework.core;
 
 import io.appium.java_client.android.AndroidDriver;
 import org.testng.Assert;
+import com.framework.config.ConfigLoader;
 
 public class AppLauncher {
 
@@ -11,10 +12,23 @@ public class AppLauncher {
     /* ================= ANDROID TV (KWTX) ================= */
 
     public static void launchApp() throws Exception {
+        String packageName = ConfigLoader.get("PACKAGE_NAME");
+        if (packageName == null || packageName.isEmpty()) {
+            System.out.println("⚠️ Warning: PACKAGE_NAME not found in config. Using fallback: com.quickplay.app.graymedia.kwtx");
+            packageName = "com.quickplay.app.graymedia.kwtx"; // Fallback
+        }
+
+        System.out.println("🚀 Launching App: " + packageName);
+
+        String launchActivity = ConfigLoader.get("LAUNCH_ACTIVITY");
+        if (launchActivity == null || launchActivity.isEmpty()) {
+            launchActivity = "com.quickplay.app.ui.splash.SplashActivity"; // Fallback
+        }
+
         AndroidDriver driver = DriverManager.getDriver();
         launchAppWithSplashRetry(
                 driver,
-                "com.quickplay.app.graymedia.kwtx/com.quickplay.app.ui.splash.SplashActivity",
+                packageName + "/" + launchActivity,
                 DriverManager.getUdid());
     }
 

@@ -4,6 +4,7 @@ import com.framework.core.Appinstaller;
 import com.framework.core.AppiumServerManager;
 import com.framework.core.DriverManager;
 import com.framework.flows.GrayTVAutomation;
+import com.framework.config.ConfigLoader;
 import io.github.bonigarcia.wdm.WebDriverManager;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -37,18 +38,16 @@ public class AndroidTVOnlyRunner {
 
         AppiumServerManager.startServer();
 
-        // Use user provided path if apkPath parameter is empty
+        // Use config if parameters are empty
         if (apkPath == null || apkPath.isEmpty() || apkPath.equals("null")) {
-            apkPath = "/Users/utkarsh2002/Desktop/internshala/automation pixby/AndroidTvGray-FigmaCompare/kwtx-graymedia-prod-release_v1.17.apk"; // change
-                                                                                                                                                  // this
-                                                                                                                                                  // to
-                                                                                                                                                  // the
-                                                                                                                                                  // path
-                                                                                                                                                  // where
-                                                                                                                                                  // your
-                                                                                                                                                  // apk
-                                                                                                                                                  // file
-                                                                                                                                                  // is
+            apkPath = ConfigLoader.get("APK_PATH");
+        }
+
+        if (packageName == null || packageName.isEmpty() || packageName.contains("com.quickplay.app.graymedia.kwtx")) {
+            String configPackage = ConfigLoader.get("PACKAGE_NAME");
+            if (!configPackage.isEmpty()) {
+                packageName = configPackage;
+            }
         }
 
         System.out.println("Using Package: " + packageName);
